@@ -42,11 +42,12 @@ namespace Google.GenAI
     public bool VertexAI { get; }
 
     private int _disposed = 0;
+    private readonly bool _ownsHttpClient;
 
     /// <summary>
     /// Constructs an ApiClient for Gemini API.
     /// </summary>
-    protected ApiClient(string? apiKey, HttpOptions? customHttpOptions)
+    protected ApiClient(string? apiKey, HttpOptions? customHttpOptions, ClientOptions? clientOptions = null)
     {
       this.ApiKey = apiKey ?? System.Environment.GetEnvironmentVariable("GOOGLE_API_KEY");
       if (string.IsNullOrEmpty(this.ApiKey))
@@ -67,7 +68,7 @@ namespace Google.GenAI
         this.HttpOptions = MergeHttpOptions(customHttpOptions);
       }
 
-      this.HttpClient = CreateHttpClient(this.HttpOptions);
+      this.HttpClient = CreateOrUseHttpClient(this.HttpOptions, clientOptions?.HttpClient, out _ownsHttpClient);
     }
 
     /// <summary>
@@ -77,7 +78,8 @@ namespace Google.GenAI
         string? project,
         string? location,
         ICredential? credentials,
-        HttpOptions? customHttpOptions)
+        HttpOptions? customHttpOptions,
+        ClientOptions? clientOptions = null)
     {
 
       this.Project = project ?? System.Environment.GetEnvironmentVariable("GOOGLE_CLOUD_PROJECT");
@@ -105,11 +107,18 @@ namespace Google.GenAI
 
       this.ApiKey = null;
       this.VertexAI = true;
-      this.HttpClient = CreateHttpClient(this.HttpOptions);
+      this.HttpClient = CreateOrUseHttpClient(this.HttpOptions, clientOptions?.HttpClient, out _ownsHttpClient);
     }
 
-    private static HttpClient CreateHttpClient(HttpOptions httpOptions)
+    private static HttpClient CreateOrUseHttpClient(HttpOptions httpOptions, HttpClient? externalClient, out bool ownsClient)
     {
+      if (externalClient is not null)
+      {
+        ownsClient = false;
+        return externalClient;
+      }
+
+      ownsClient = true;
       var client = new HttpClient();
       if (httpOptions.Timeout != null)
       {
@@ -283,7 +292,7 @@ namespace Google.GenAI
       {
         return;
       }
-      if (disposing)
+      if (disposing && _ownsHttpClient)
       {
         HttpClient?.Dispose();
       }

@@ -85,14 +85,16 @@ namespace Google.GenAI
   {
     public HttpApiClient(
       string? apiKey,
-      Types.HttpOptions? httpOptions
-    ) : base(apiKey, httpOptions) { }
+      Types.HttpOptions? httpOptions,
+      ClientOptions? clientOptions = null
+    ) : base(apiKey, httpOptions, clientOptions) { }
     public HttpApiClient(
         string? project,
         string? location,
         ICredential? credentials,
-        Types.HttpOptions? httpOptions
-    ) : base(project, location, credentials, httpOptions) { }
+        Types.HttpOptions? httpOptions,
+        ClientOptions? clientOptions = null
+    ) : base(project, location, credentials, httpOptions, clientOptions) { }
 
     public override async Task<ApiResponse> RequestAsync(
         HttpMethod httpMethod,

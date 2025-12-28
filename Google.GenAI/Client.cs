@@ -50,11 +50,15 @@ namespace Google.GenAI {
     /// href="https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations">location</a>.
     /// Vertex AI APIs only.</param>
     /// <param name="httpOptions">Optional <see cref="Google.GenAI.Types.HttpOptions"/> for sending
-    /// HTTP requests.</param> <exception cref="System.ArgumentException">Thrown if the
+    /// HTTP requests.</param>
+    /// <param name="clientOptions">Optional <see cref="Google.GenAI.ClientOptions"/> for SDK-level
+    /// configuration such as custom HttpClient.</param>
+    /// <exception cref="System.ArgumentException">Thrown if the
     /// project/location and API key are set together.</exception>
     public Client(bool? vertexAI = null, string? apiKey = null, ICredential? credential = null,
                   string? project = null, string? location = null,
-                  Types.HttpOptions? httpOptions = null) {
+                  Types.HttpOptions? httpOptions = null,
+                  ClientOptions? clientOptions = null) {
       bool resolvedVertexAI;
       if (vertexAI.HasValue) {
         resolvedVertexAI = vertexAI.Value;
@@ -84,9 +88,9 @@ namespace Google.GenAI {
       if (baseUrl != null && httpOptions is not null)
         httpOptions.BaseUrl = baseUrl;
       if (resolvedVertexAI)
-        _apiClient = new HttpApiClient(project, location, credential, httpOptions);
+        _apiClient = new HttpApiClient(project, location, credential, httpOptions, clientOptions);
       else
-        _apiClient = new HttpApiClient(apiKey, httpOptions);
+        _apiClient = new HttpApiClient(apiKey, httpOptions, clientOptions);
       Live = new Live(_apiClient);
       Models = new Models(_apiClient);
       Tunings = new Tunings(_apiClient);
